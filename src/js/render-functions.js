@@ -10,7 +10,7 @@ const lightbox = new SimpleLightbox('.gallery a', {
   captionDelay: 250,
 });
 
-export function createGallery(images) {
+export function createGallery(images, replace = false) {
   const markup = images
     .map(
       ({
@@ -38,7 +38,11 @@ export function createGallery(images) {
     )
     .join('');
 
-  gallery.insertAdjacentHTML('beforeend', markup);
+  if (replace) {
+    gallery.innerHTML = markup;
+  } else {
+    gallery.insertAdjacentHTML('beforeend', markup);
+  }
 
   try {
     lightbox.refresh();
