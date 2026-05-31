@@ -1,5 +1,3 @@
-// src/js/render-functions.js
-
 import SimpleLightbox from 'simplelightbox/dist/simple-lightbox.esm';
 import 'simplelightbox/dist/simple-lightbox.min.css';
 
@@ -7,7 +5,10 @@ const gallery = document.querySelector('.gallery');
 const loader = document.querySelector('.loader');
 const loadMoreBtn = document.querySelector('.load-more');
 
-let lightbox = null;
+const lightbox = new SimpleLightbox('.gallery a', {
+  captionsData: 'alt',
+  captionDelay: 250,
+});
 
 export function createGallery(images) {
   const markup = images
@@ -23,11 +24,7 @@ export function createGallery(images) {
       }) => `
       <li class="gallery-item">
         <a href="${largeImageURL}">
-          <img
-            src="${webformatURL}"
-            alt="${tags}"
-            loading="lazy"
-          />
+          <img src="${webformatURL}" alt="${tags}" loading="lazy" />
         </a>
 
         <div class="info">
@@ -43,17 +40,10 @@ export function createGallery(images) {
 
   gallery.insertAdjacentHTML('beforeend', markup);
 
-  if (!lightbox) {
-    lightbox = new SimpleLightbox('.gallery a', {
-      captionsData: 'alt',
-      captionDelay: 250,
-    });
-  } else {
-    lightbox.destroy();
-    lightbox = new SimpleLightbox('.gallery a', {
-      captionsData: 'alt',
-      captionDelay: 250,
-    });
+  try {
+    lightbox.refresh();
+  } catch (error) {
+    // пусто
   }
 }
 

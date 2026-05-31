@@ -28,8 +28,8 @@ async function onSearch(event) {
 
   if (!query) {
     iziToast.error({
-      title: 'Помилка',
-      message: 'Будь ласка, введіть пошуковий запит!',
+      title: 'Error',
+      message: 'Please enter a search query!',
       position: 'topRight',
     });
     return;
@@ -50,12 +50,10 @@ async function onSearch(event) {
 
     if (data.hits.length === 0) {
       iziToast.info({
-        title: 'Нічого не знайдено',
         message:
           'Sorry, there are no images matching your search query. Please try again!',
         position: 'topRight',
       });
-
       return;
     }
 
@@ -63,11 +61,18 @@ async function onSearch(event) {
 
     if (totalHits > 15) {
       showLoadMoreButton();
+    } else {
+      hideLoadMoreButton();
+
+      iziToast.info({
+        message:
+          "We're sorry, but you've reached the end of search results.",
+        position: 'topRight',
+      });
     }
   } catch (error) {
     iziToast.error({
-      title: 'Помилка',
-      message: 'Щось пішло не так. Спробуйте пізніше.',
+      message: 'Something went wrong. Please try again later.',
       position: 'topRight',
     });
   } finally {
@@ -79,18 +84,18 @@ async function onSearch(event) {
 async function onLoadMore() {
   currentPage += 1;
 
-  showLoader();
   hideLoadMoreButton();
+  showLoader();
 
   try {
     const data = await getImagesByQuery(currentQuery, currentPage);
 
     createGallery(data.hits);
 
-    const card = document.querySelector('.gallery-item');
+    const galleryCard = document.querySelector('.gallery-item');
 
-    if (card) {
-      const cardHeight = card.getBoundingClientRect().height;
+    if (galleryCard) {
+      const cardHeight = galleryCard.getBoundingClientRect().height;
 
       window.scrollBy({
         top: cardHeight * 2,
@@ -102,7 +107,6 @@ async function onLoadMore() {
       hideLoadMoreButton();
 
       iziToast.info({
-        title: 'Кінець результатів',
         message:
           "We're sorry, but you've reached the end of search results.",
         position: 'topRight',
@@ -112,8 +116,7 @@ async function onLoadMore() {
     }
   } catch (error) {
     iziToast.error({
-      title: 'Помилка',
-      message: 'Не вдалося завантажити додаткові зображення.',
+      message: 'Failed to load more images.',
       position: 'topRight',
     });
   } finally {
